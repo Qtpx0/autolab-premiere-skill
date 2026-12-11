@@ -326,6 +326,23 @@ var roBin = findBin(root, "รอ");
 ```
 *(💡 **v1.8.3 Zero-Delay Auto-Render:** คำสั่ง `pr_export_ame` ตั้งค่า `startQueue: true` เป็นดีฟอลต์ จะส่งทุก Sequence เข้าคิว AME พร้อมสั่งให้ Media Encoder เริ่มเรนเดอร์ทันทีใน `0ms` ผ่าน `app.encoder.startBatch()` โดยไม่ต้องคลิกปุ่ม Start Queue เอง หรือรอตัวนับถอยหลัง Idle Countdown 2 นาที)*
 
+### Step 4.5 (Bonus): โหมดสลับเฉพาะป้ายโปรโมย้อนหลังแบบ Batch (Promo Swap Only — ไม่แตะกรอบ/พาดหัว/สเกลเดิม)
+เมื่อต้องการเปลี่ยนเฉพาะแบนเนอร์โปรโม V3 บน Sequence ที่ตัดเสร็จแล้ว (เช่น เปลี่ยนสปอนเซอร์) ให้ใช้ระบบ **Auto Frame ของ AutoLab ตรงๆ** โดยไม่ต้องรัน Auto Highlights หรือเขียน JSX สลับป้ายเอง:
+1. โหลด Bin `HIGHLIGHTS_*` (รองรับหลาย Bin พร้อมกัน) ด้วย `autolab_af_queue_add({ binNames: [...], onlySequences: true, clearFirst: true })`
+2. ตั้งค่าต่อ Bin ด้วย `autolab_af_set_bin_template`:
+   ```json
+   {
+     "binKey": "<binKey หรือ *>",
+     "frame": "",
+     "promo": "<ชื่อป้ายโปรโมใหม่>",
+     "transformPresetId": "__keep_original__"
+   }
+   ```
+   - `frame: ""` (ปล่อยว่าง) ➔ AutoLab จะคงกรอบและพาดหัว V2 เดิมไว้ 100% และให้ `PromoLayoutEngine.resolveFrameFromSequenceV2` วัดขอบล่างกรอบจริงเพื่อดูดตำแหน่ง `frame_bottom` เป๊ะทุกสัดส่วน (`9:16` / `3:4`)
+   - `transformPresetId: "__keep_original__"` (`🔒 คงสเกลเดิม`) ➔ ไม่ปรับสเกลหรือตำแหน่งคลิป V1 เดิม
+   - **🚨 ห้ามปิด `INJECT TEXT` (`injectHeadline: false`) เด็ดขาด!** เมื่อ `frame` ว่าง ระบบไม่ส่ง Text อยู่แล้ว การปล่อย `INJECT TEXT = ON` ไว้จะป้องกันผู้ใช้ลืมเปิดคืนในงานตัดปกติ
+3. กดรันด้วย `autolab_af_start_queue({ wait: true, autoDismissModal: true })` แล้วส่ง Export หลาย Bin พร้อมกันด้วย `autolab_pr_export_ame({ items: [...] })`
+
 ---
 
 ## 🧭 4. คู่มือให้ AI พาผู้ใช้สร้าง "สกิลเวิร์กโฟลว์ประจำตัว" & วางระบบคอมใช้ร่วมกันหลายคน / หลายโปรโม (Interactive Personal & Shared-PC Workflow Skill Builder)
